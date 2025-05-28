@@ -6,7 +6,6 @@ def extension__tts_generation_webui():
     return {
         "package_name": "extension_piper_tts",
         "name": "Piper TTS",
-        "version": "1.2.0",
         "requirements": "git+https://github.com/rsxdalv/extension_piper_tts@main",
         "description": "Piper TTS is a text-to-speech model by rhasspy",
         "extension_type": "interface",
