@@ -1,1 +1,1 @@
-# Piper TTS extension for TTS generation WebUI
+# Piper TTS extension for TTS WebUI
