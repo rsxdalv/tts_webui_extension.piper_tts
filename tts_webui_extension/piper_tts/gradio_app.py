@@ -1,7 +1,4 @@
 import os
-from pathlib import Path
-from datetime import datetime
-import wave
 import gradio as gr
 import numpy as np
 
@@ -11,8 +8,9 @@ from tts_webui.extensions_loader.decorator_extensions import (
     decorator_extension_outer,
 )
 from tts_webui.utils.list_dir_models import unload_model_button
-from tts_webui.utils.manage_model_state import manage_model_state
 from tts_webui.utils.randomize_seed import randomize_seed_ui
+
+from .api import tts
 
 VOICE_MODEL_DIR = "data/models/piper"
 
@@ -54,38 +52,6 @@ def download_voice(voice_name):
     return voice_model, config_path
 
 
-@manage_model_state("piper")
-def setup_voice_model(voice_name):
-    from piper import PiperVoice
-
-    os.makedirs(VOICE_MODEL_DIR, exist_ok=True)
-    voice_model = os.path.join(VOICE_MODEL_DIR, f"{voice_name}.onnx")
-    config_path = os.path.join(VOICE_MODEL_DIR, f"{voice_name}.onnx.json")
-    use_cuda = False  # Set to True if using GPU
-    return PiperVoice.load(voice_model, config_path=config_path, use_cuda=use_cuda)
-
-
-def setup_output_directory():
-    OUTPUT_DIR = "data/output"
-    os.makedirs(OUTPUT_DIR, exist_ok=True)
-    return Path(OUTPUT_DIR)
-
-
-def synthesize_and_save(voice, text, output_dir, synthesize_args):
-    wav_path = output_dir / f"{datetime.now().strftime('%Y-%m-%d_%H-%M-%S')}.wav"
-    with wave.open(str(wav_path), "wb") as wav_file:
-        voice.synthesize(text, wav_file, **synthesize_args)
-    return str(wav_path)
-
-
-def synthesize_numpy(voice, text, synthesize_args):
-    audio_data = bytearray()
-    for audio_bytes in voice.synthesize_stream_raw(text, **synthesize_args):
-        audio_data.extend(audio_bytes)
-    audio = np.frombuffer(audio_data, dtype=np.int16)
-    return (voice.config.sample_rate, audio)
-
-
 @decorator_extension_outer
 @decorator_apply_torch_seed
 @decorator_save_metadata
@@ -99,24 +65,9 @@ def synthesize_numpy(voice, text, synthesize_args):
 def piper_tts_decorated(
     voice_name, text, length_scale, noise_scale, noise_w, sentence_silence, **kwargs
 ):
-    return {
-        "audio_out": piper_tts(
-            voice_name, text, length_scale, noise_scale, noise_w, sentence_silence
-        )
-    }
-
-
-def piper_tts(voice_name, text, length_scale, noise_scale, noise_w, sentence_silence):
-    voice = setup_voice_model(voice_name)
-    synthesize_args = {
-        "speaker_id": None,
-        "length_scale": length_scale,
-        "noise_scale": noise_scale,
-        "noise_w": noise_w,
-        "sentence_silence": sentence_silence,
-    }
-    output_dir = setup_output_directory()
-    return synthesize_numpy(voice, text, synthesize_args)
+    return tts(
+        voice_name, text, length_scale, noise_scale, noise_w, sentence_silence
+    )
 
 
 def ui():
