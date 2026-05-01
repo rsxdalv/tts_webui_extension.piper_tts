@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tts_webui_extension.piper_tts"
-version = "0.1.1"
+version = "0.2.0"
 description = "Piper TTS is a text-to-speech model"
 readme = "README.md"
 authors = [
@@ -24,6 +24,7 @@ dependencies = [
     "onnxruntime-gpu==1.21.1", # problem on mac !!!
     "piper-tts @ https://github.com/rsxdalv/piper/releases/download/v1.0.0/piper_tts-1.2.0-py3-none-any.whl",
     "scipy==1.15.3",
+    "tts_webui_extension.openai_tts_api>=1.3.4",
 ]
 
 [project.urls]

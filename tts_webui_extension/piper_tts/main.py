@@ -2,6 +2,8 @@ import gradio as gr
 
 
 def extension__tts_generation_webui():
+    from .openai_api_adapter import register
+    register()
     ui_wrapper()
     return {
         "package_name": "extension_piper_tts",
