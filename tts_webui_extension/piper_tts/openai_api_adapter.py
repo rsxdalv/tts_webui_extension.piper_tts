@@ -1,5 +1,21 @@
 import os
 
+VOICE_MODEL_DIR = "data/models/piper"
+
+
+def list_downloaded_voices(model: str | None = None) -> list[dict]:
+    """The voices of the OpenAI API's voice list: the <name>.onnx files in data/models/piper.
+
+    The voice is the name without ".onnx" (en_US-lessac-medium), as the Piper tab lists it.
+    """
+    try:
+        names = sorted(
+            f[: -len(".onnx")] for f in os.listdir(VOICE_MODEL_DIR) if f.endswith(".onnx")
+        )
+    except OSError:
+        return []
+    return [{"label": name, "value": name} for name in names]
+
 
 def _make_tts_fn():
     def tts_fn(
@@ -44,6 +60,6 @@ def register_unsafe_outprocess():
 
     setup_oai_server(
         tts_fn=_make_tts_fn(),
-        get_voices_fn=lambda model: [],
+        get_voices_fn=list_downloaded_voices,
         model="piper-tts",
     )
